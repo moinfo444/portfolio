@@ -77,7 +77,7 @@ table.reg{width:100%;border-collapse:collapse;min-width:760px}
 .sigbtn{padding:4px 14px;font-size:14px}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:18px;width:min(92vw,460px)}
-#fileViewer{width:min(96vw,1100px);height:min(94dvh,900px);max-width:none;max-height:none;padding:0;overflow:hidden;border-radius:12px}
+#fileViewer{width:min(96vw,1100px);height:min(94vh,900px);height:min(94dvh,900px);max-width:none;max-height:none;padding:0;overflow:hidden;border-radius:12px}
 #fileViewer::backdrop{background:rgba(3,14,26,.78)}
 .file-viewer-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
 #fileViewerTitle{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:16px}
@@ -210,6 +210,69 @@ body.isadmin .admbar{position:sticky;top:0;z-index:60;box-shadow:0 2px 8px rgba(
 .addsec{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:2px dashed var(--accent)}
 .addsec select{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .kv .xbtn{width:20px;height:20px;font-size:12px;align-self:center}
+
+/* تحسينات الشاشات الصغيرة ومتصفحات الجوال */
+:root{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,video,canvas,iframe{max-width:100%}
+.wrap{width:100%;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.items li>div,.pc,.pagehead,.kv div{min-width:0}
+.items li>div,.about p,.block p,.cv-p,.cv-sub{overflow-wrap:anywhere}
+.reg-wrap,.tt-wrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+nav .wrap{scrollbar-width:thin;scrollbar-color:#52718d transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+nav a,.btn,a.back,.tbtn,.admbar button,.file-viewer-head a,.file-viewer-head button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn{padding:8px 16px}
+@media(max-width:720px){
+  .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .pc{padding:16px}
+  .pagehead{gap:10px}
+  .pagehead h2{line-height:1.35}
+  .tt-wrap,.reg-wrap{max-width:100%}
+  .tt-wrap table,.reg-wrap table{touch-action:pan-x pan-y}
+  .tt-info{gap:6px 16px}
+  .kv{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:560px){
+  body{font-size:16px;line-height:1.8}
+  .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  nav .wrap{gap:4px;padding-top:6px;padding-bottom:6px}
+  nav a{padding:6px 12px;font-size:14px}
+  .hero{padding-top:30px;padding-bottom:28px}
+  .hero h1{font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
+  .hero .quote{font-size:17px}
+  .stats{margin-top:-16px}
+  .stats div{padding:12px 8px}
+  .stats b{font-size:24px}
+  .stats span{font-size:13px}
+  .pc{padding:14px 12px;border-radius:10px}
+  .block{padding:20px 0}
+  .items li{flex-wrap:wrap;align-items:flex-start;gap:8px}
+  .items li>div{flex:1 1 100%}
+  .items li a.btn{margin-inline-start:auto}
+  .pagehead h2{font-size:22px}
+  .tbtn{margin-inline-start:0}
+  .kv{gap:8px}
+  .kv b{white-space:normal}
+  .kv div{flex-wrap:wrap}
+  .cv-row{align-items:flex-start}
+  .cv-date{overflow-wrap:anywhere}
+  .tt-wrap,.reg-wrap{overflow-x:auto;overscroll-behavior-x:contain}
+  .tt-info p{font-size:14px}
+  .file-viewer-head{padding-top:max(8px,env(safe-area-inset-top,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  #fileViewer{height:100vh;height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #fileViewerFrame,#fileViewerImage{height:calc(100% - 58px)}
+}
+@media(max-width:360px){
+  .wrap{padding-left:12px;padding-right:12px}
+  .stats b{font-size:21px}
+  .stats span{font-size:12px}
+  .pagehead{gap:8px}
+  .pagehead h2{font-size:20px}
+  .pc{padding:12px 10px}
+  .file-viewer-head{gap:4px}
+  #fileViewerTitle{font-size:12px}
+  .file-viewer-head a,.file-viewer-head button{padding:6px;font-size:12px}
+}
 </style>
 </head>
 <body>
