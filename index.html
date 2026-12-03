@@ -77,6 +77,16 @@ table.reg{width:100%;border-collapse:collapse;min-width:760px}
 .sigbtn{padding:4px 14px;font-size:14px}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:18px;width:min(92vw,460px)}
+#fileViewer{width:min(96vw,1100px);height:min(94dvh,900px);max-width:none;max-height:none;padding:0;overflow:hidden;border-radius:12px}
+#fileViewer::backdrop{background:rgba(3,14,26,.78)}
+.file-viewer-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+#fileViewerTitle{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:16px}
+.file-viewer-head a,.file-viewer-head button{font:inherit;text-decoration:none;cursor:pointer;border:0;border-radius:6px;padding:6px 12px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+.file-viewer-head button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#fileViewerFrame{display:block;width:100%;height:calc(100% - 58px);border:0;background:#fff}
+#fileViewerImage{display:none;width:100%;height:calc(100% - 58px);object-fit:contain;background:#172331}
+#fileViewerFrame[hidden],#fileViewerImage[hidden]{display:none}
+@media(max-width:560px){#fileViewer{width:100vw;height:100dvh;border-radius:0}.file-viewer-head{gap:6px;padding:8px}#fileViewerTitle{font-size:14px}.file-viewer-head a,.file-viewer-head button{padding:6px 8px;font-size:13px}}
 dialog canvas{width:100%;height:180px;border:2px dashed var(--accent);border-radius:6px;background:#fff;touch-action:none;display:block}
 @media print{nav,.tools,.hero,.stats,#about,#framework,section[aria-labelledby=t2],footer,.sigbtn,.admbar,.adm{display:none!important}}
 .admbar{display:none;background:var(--ph);border-bottom:1px solid var(--line);padding:10px 0;color:var(--ink)}
@@ -275,6 +285,10 @@ body.isadmin .admbar{position:sticky;top:0;z-index:60;box-shadow:0 2px 8px rgba(
   <div><p><span class="ph">اسم المدرسة</span></p><p>© <span class="ph">الاسم</span> · <span class="ph">1447هـ</span></p><p><a href="#" id="loginLink" style="font-size:13px;opacity:.65">دخول الإدارة</a></p></div>
 </div></footer>
 <dialog id="ldlg"><p><b>دخول الإدارة</b></p><p><input id="lu" placeholder="اسم المستخدم" autocomplete="username"></p><p><input id="lp" type="password" placeholder="كلمة السر" autocomplete="current-password"></p><p id="lmsg" class="note" style="margin:0 0 8px"></p><div class="tools"><button id="lok">دخول</button><button class="ghost" id="lcancel">إغلاق</button></div></dialog>
+<dialog id="fileViewer" aria-labelledby="fileViewerTitle">
+  <div class="file-viewer-head"><h2 id="fileViewerTitle">عرض الملف</h2><a id="fileDownload" href="#" download>حفظ الملف</a><button type="button" id="fileViewerClose">إغلاق والعودة</button></div>
+  <iframe id="fileViewerFrame" title="عارض ملف PDF" hidden></iframe><img id="fileViewerImage" alt="معاينة الملف" hidden>
+</dialog>
 <script>
 /* إعدادات Firebase: استبدل القيم من لوحة Firebase (Project settings). اسم المستخدم admin يعني البريد yazed2026yazed2026@gmail.com */
 window.FIREBASE_CONFIG={apiKey:'AIzaSyDq09CauDz8w26e19DZNTyb34lIJi79jBM',authDomain:'my-project-file1.firebaseapp.com',projectId:'my-project-file1',appId:'1:1085257647109:web:ddf625c66c6c84c843886c'};
@@ -364,7 +378,18 @@ function pickFile(ul,at){
    var n=cc(last),a=n.querySelector('a.btn');n.querySelector('div').textContent=f.name;a.setAttribute('data-file',id);a.setAttribute('href','#');a.textContent='عرض';
    ul.insertBefore(n,at);refresh();msg.textContent='تم رفع الملف. اضغط «حفظ التغييرات» لتثبيته في القائمة.'}).catch(function(){msg.textContent='تعذّر الرفع'})};
  inp.click()}
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-file]');if(!a)return;e.preventDefault();var id=a.getAttribute('data-file');if(!/^f[a-z0-9]{6,30}$/.test(id)||!window.__getFile)return;var w=window.open('','_blank');window.__getFile(id).then(function(b){var u=URL.createObjectURL(b);if(w)w.location.href=u;else location.href=u}).catch(function(){if(w)w.close();alert('تعذّر فتح الملف.')})});
+(function(){
+ var dlg=document.getElementById('fileViewer'),frame=document.getElementById('fileViewerFrame'),image=document.getElementById('fileViewerImage'),download=document.getElementById('fileDownload'),title=document.getElementById('fileViewerTitle'),activeUrl=null;
+ function closeViewer(){dlg.close();frame.removeAttribute('src');image.removeAttribute('src');if(activeUrl){URL.revokeObjectURL(activeUrl);activeUrl=null}}
+ document.getElementById('fileViewerClose').addEventListener('click',closeViewer);
+ dlg.addEventListener('click',function(e){if(e.target===dlg)closeViewer()});
+ dlg.addEventListener('close',function(){frame.removeAttribute('src');image.removeAttribute('src');if(activeUrl){URL.revokeObjectURL(activeUrl);activeUrl=null}});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-file]');if(!a)return;e.preventDefault();var id=a.getAttribute('data-file');if(!/^f[a-z0-9]{6,30}$/.test(id)||!window.__getFile)return;
+  title.textContent=(a.parentElement&&a.parentElement.querySelector('div')&&a.parentElement.querySelector('div').textContent.trim())||'عرض الملف';
+  frame.hidden=true;image.hidden=true;download.removeAttribute('href');
+  window.__getFile(id).then(function(blob){if(!dlg.open)dlg.showModal();activeUrl=URL.createObjectURL(blob);download.href=activeUrl;download.download=title.textContent||'document';if(blob.type==='application/pdf'){frame.hidden=false;frame.src=activeUrl}else{image.hidden=false;image.src=activeUrl}}).catch(function(){alert('تعذّر فتح الملف.')})
+ });
+})();
 function decorate(){
  document.querySelectorAll('.adm').forEach(function(n){n.remove()});
  document.querySelectorAll('.items li').forEach(function(li){
